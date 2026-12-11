@@ -50,15 +50,24 @@ module "eks" {
       eks-pod-identity-agent = { before_compute = true, addon_version = lookup(var.addon_versions, "eks-pod-identity-agent", null) }
       kube-proxy             = { before_compute = true, addon_version = lookup(var.addon_versions, "kube-proxy", null) }
       vpc-cni                = { before_compute = true, addon_version = lookup(var.addon_versions, "vpc-cni", null) }
-      aws-ebs-csi-driver = {
-        addon_version = lookup(var.addon_versions, "aws-ebs-csi-driver", null)
-        # Use Pod Identity instead of IRSA for EBS CSI
-        # This replaces the old service_account_role_arn approach
-        pod_identity_association = [{
-          role_arn        = var.ebs_csi_role_arn
-          service_account = "ebs-csi-controller-sa"
-        }]
-      }
+      aws-ebs-csi-driver = merge(
+        {
+          addon_version = lookup(var.addon_versions, "aws-ebs-csi-driver", null)
+          # Use Pod Identity instead of IRSA for EBS CSI
+          # This replaces the old service_account_role_arn approach
+          pod_identity_association = [{
+            role_arn        = var.ebs_csi_role_arn
+            service_account = "ebs-csi-controller-sa"
+          }]
+        },
+        # Tags the driver adds to every EBS volume / snapshot it provisions
+        # (PVs). Provider default_tags never reach these: Kubernetes creates them.
+        length(var.ebs_csi_extra_volume_tags) > 0 ? {
+          configuration_values = jsonencode({
+            controller = { extraVolumeTags = var.ebs_csi_extra_volume_tags }
+          })
+        } : {}
+      )
     },
     var.enable_efs ? {
       aws-efs-csi-driver = {

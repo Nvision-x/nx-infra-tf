@@ -125,6 +125,12 @@ variable "coredns_configuration_values" {
   default     = null
 }
 
+variable "ebs_csi_extra_volume_tags" {
+  description = "Tags the EBS CSI driver adds to every volume and snapshot it creates for PersistentVolumes (add-on controller.extraVolumeTags). Applies to new volumes; existing PVs keep their tags. Empty = add-on default configuration."
+  type        = map(string)
+  default     = {}
+}
+
 variable "addon_versions" {
   description = "Pin EKS managed add-on versions, keyed by add-on name (e.g. { coredns = \"v1.14.3-eksbuild.16\" }). Unlisted add-ons follow upstream's most_recent default and move on any apply that re-reads the cluster. Pinning matters on a cluster with no nodes, where an update can never finish and times out the apply."
   type        = map(string)
