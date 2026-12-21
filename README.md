@@ -156,6 +156,7 @@ module "nx" {
 | `opensearch_ebs_iops` | EBS provisioned IOPS | `null` |
 | `opensearch_ebs_throughput` | EBS throughput (MiB/s) for gp3 | `null` |
 | `opensearch_advanced_options` | Extra `advanced_options` merged over computed defaults (consumer keys win); codify overrides like `override_main_response_version` to avoid phantom drift | `{}` |
+| `opensearch_tls_security_policy` | Endpoint TLS policy. Default enables hybrid post-quantum key exchange with classical fallback (FIPS-bundled); needs `hashicorp/aws` >= 6.70.0 | `Policy-Min-TLS-1-2-FIPS-PQ-2026-10` |
 
 ---
 
