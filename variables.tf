@@ -672,6 +672,12 @@ variable "opensearch_advanced_options" {
   default     = {}
 }
 
+variable "opensearch_tls_security_policy" {
+  description = "TLS security policy for the OpenSearch domain endpoint. The default negotiates hybrid post-quantum key exchange (ML-KEM) with clients that offer it and falls back to classical ECDHE otherwise; AWS ships PQ for OpenSearch only bundled with FIPS. Needs hashicorp/aws >= 6.70.0. Set Policy-Min-TLS-1-2-PFS-2023-10 to opt out."
+  type        = string
+  default     = "Policy-Min-TLS-1-2-FIPS-PQ-2026-10"
+}
+
 variable "enable_masternodes" {
   description = "Enable master nodes for OpenSearch"
   type        = bool
